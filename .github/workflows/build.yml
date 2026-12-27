@@ -26,7 +26,9 @@ jobs:
             https://github.com/cloudflare/cloudflared/releases/latest/download/cloudflared-linux-arm64
       - name: Build
         working-directory: ExecuteMcpTunnel
-        run: gradle assembleDebug --no-daemon
+        run: |
+          set -o pipefail
+          gradle assembleDebug --no-daemon 2>&1 | tee build.log || { echo "=== KOTLIN ERRORS ==="; grep -E '^e: ' build.log; exit 1; }
       - uses: actions/upload-artifact@v4
         with:
           name: app-debug
